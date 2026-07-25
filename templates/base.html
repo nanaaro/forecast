@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FORECAST | Prediksi USD/IDR{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #010694; --primary-light: #2435c9; }
+        body { font-family: 'Inter', sans-serif; }
+        .glass-effect { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        .sidebar-transition { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .font-xxs { font-size: 0.65rem; }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#010694',
+                            50: '#eff0ff', 100: '#e0e2ff', 200: '#c3c7ff',
+                            300: '#9aa0ff', 400: '#6d70fc', 500: '#4346ef',
+                            600: '#2b2bd1', 700: '#2220aa', 800: '#1e1c89',
+                            900: '#010694',
+                        },
+                        dark: { bg: '#0B0F19', card: '#111623', border: '#1E2536' }
+                    }
+                }
+            }
+        }
+    </script>
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-gray-50 text-slate-800 antialiased transition-colors duration-300 dark:bg-dark-bg dark:text-slate-300">
+
+    <!-- Mobile Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()"
+         class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden lg:hidden transition-opacity opacity-0"></div>
+
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- Sidebar -->
+        <aside id="sidebar"
+               class="sidebar-transition fixed inset-y-0 left-0 z-50 w-64 -translate-x-full border-r border-slate-200 bg-white lg:static lg:translate-x-0 dark:border-dark-border dark:bg-dark-card flex flex-col justify-between">
+            <div>
+                <!-- Logo -->
+                <div class="flex h-16 items-center px-6 border-b border-slate-100 dark:border-dark-border">
+                    <div class="flex items-center gap-2">
+                        <div class="h-6 w-6 rounded bg-brand-900 flex items-center justify-center text-white">
+                            <iconify-icon icon="solar:infinity-linear" width="16"></iconify-icon>
+                        </div>
+                        <span class="dark:text-white text-lg font-extrabold text-slate-900 tracking-tight">FORECAST</span>
+                    </div>
+                </div>
+
+                <!-- Nav -->
+                <nav class="space-y-1 px-3 py-6">
+                    <a href="/"
+                       class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all
+                              {% if active_page == 'dashboard' %}bg-brand-50 text-brand-900 dark:bg-brand-900/20 dark:text-brand-100
+                              {% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white{% endif %}">
+                        <iconify-icon icon="solar:widget-5-linear" width="20" stroke-width="1.5"></iconify-icon>
+                        Dashboard
+                    </a>
+                    <a href="/history"
+                       class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all
+                              {% if active_page == 'history' %}bg-brand-50 text-brand-900 dark:bg-brand-900/20 dark:text-brand-100
+                              {% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white{% endif %}">
+                        <iconify-icon icon="solar:history-linear" width="20" stroke-width="1.5"></iconify-icon>
+                        Riwayat
+                    </a>
+                    <a href="/log"
+                       class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all
+                              {% if active_page == 'log' %}bg-brand-50 text-brand-900 dark:bg-brand-900/20 dark:text-brand-100
+                              {% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white{% endif %}">
+                        <iconify-icon icon="solar:document-text-linear" width="20" stroke-width="1.5"></iconify-icon>
+                        Log Sistem
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Bottom user info -->
+            <div class="border-t border-slate-100 p-3 dark:border-dark-border">
+                <div class="flex items-center gap-3 px-3 py-2">
+                    <div class="h-8 w-8 rounded-full bg-brand-900 flex items-center justify-center text-white text-xs font-bold">
+                        AD
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xs font-semibold text-slate-900 dark:text-white">User</span>
+                        <span class="font-xxs text-slate-500">Sistem Prediksi USD/IDR</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col h-screen overflow-hidden">
+
+            <!-- Header -->
+            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/60 bg-white/80 px-4 glass-effect lg:px-8 dark:border-dark-border dark:bg-dark-bg/80">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleSidebar()"
+                            class="flex items-center justify-center rounded-xl p-2 text-slate-500 hover:bg-slate-100 lg:hidden dark:text-slate-400 dark:hover:bg-white/5 border">
+                        <iconify-icon icon="solar:hamburger-menu-linear" width="24"></iconify-icon>
+                    </button>
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">{% block page_title %}Dashboard{% endblock %}</h2>
+                        <p class="text-xs text-slate-400">{{ now }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="theme-toggle"
+                            class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-dark-border dark:text-slate-400 dark:hover:bg-white/5">
+                        <iconify-icon id="theme-icon" icon="solar:sun-2-linear" width="20"></iconify-icon>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="flex-1 overflow-y-auto lg:p-8 p-4 dark:bg-dark-bg bg-slate-50/50">
+                {% block content %}{% endblock %}
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Sidebar
+        const sidebar  = document.getElementById('sidebar');
+        const overlay  = document.getElementById('sidebar-overlay');
+        let isSidebarOpen = false;
+        function toggleSidebar() {
+            isSidebarOpen = !isSidebarOpen;
+            if (isSidebarOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden', 'opacity-0');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        // Dark mode
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon   = document.getElementById('theme-icon');
+        const html        = document.documentElement;
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            html.classList.add('dark');
+            themeIcon.setAttribute('icon', 'solar:moon-linear');
+        }
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.theme = isDark ? 'dark' : 'light';
+            themeIcon.setAttribute('icon', isDark ? 'solar:moon-linear' : 'solar:sun-2-linear');
+            if (typeof onThemeChange === 'function') onThemeChange(isDark);
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+
+{% block title %}Dashboard | Prediksi USD/IDR{% endblock %}
+{% block page_title %}Dashboard Prediksi USD/IDR{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div>
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Overview</h1>
+        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Pantau pergerakan kurs USD/IDR dan lihat prediksi nilai tukar harian untuk mendukung pengambilan keputusan.
+        </p>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+    <!-- Harga Hari Ini -->
+    <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] transition-all hover:-translate-y-1 hover:shadow-lg dark:border-dark-border dark:bg-dark-card">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">HARGA HARI INI</p>
+                <h3 class="mt-2 text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                    Rp {{ last_close }}
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">{{ last_date }}</p>
+            </div>
+            <div class="bg-brand-50 text-brand-900 dark:bg-brand-900/20 dark:text-brand-300 rounded-lg p-2">
+                <iconify-icon icon="solar:dollar-minimalistic-linear" width="20"></iconify-icon>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prediksi Tertinggi -->
+    <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] transition-all hover:-translate-y-1 hover:shadow-lg dark:border-dark-border dark:bg-dark-card">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">PREDIKSI TERTINGGI</p>
+                <h3 class="mt-2 text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                    Rp {{ pred_high }}
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">5 hari ke depan</p>
+            </div>
+            <div class="bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 rounded-lg p-2">
+                <iconify-icon icon="solar:arrow-right-up-linear" width="20"></iconify-icon>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prediksi Terendah -->
+    <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] transition-all hover:-translate-y-1 hover:shadow-lg dark:border-dark-border dark:bg-dark-card">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">PREDIKSI TERENDAH</p>
+                <h3 class="mt-2 text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                    Rp {{ pred_low }}
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">5 hari ke depan</p>
+            </div>
+            <div class="bg-red-50 text-red-500 dark:bg-red-900/20 dark:text-red-400 rounded-lg p-2">
+                <iconify-icon icon="solar:arrow-right-down-linear" width="20"></iconify-icon>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAPE Model -->
+    <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] transition-all hover:-translate-y-1 hover:shadow-lg dark:border-dark-border dark:bg-dark-card">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">MAPE MODEL</p>
+                <h3 class="mt-2 text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                    {{ last_mape }}
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Rata-rata 5 horizon</p>
+            </div>
+            <div class="bg-purple-50 text-purple-600 dark:bg-purple-900/20 dark:text-purple-400 rounded-lg p-2">
+                <iconify-icon icon="solar:chart-2-linear" width="20"></iconify-icon>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Chart Section -->
+<div class="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-dark-border dark:bg-dark-card">
+    <div class="mb-4 flex items-start justify-between">
+        <div>
+            <h3 class="text-base font-semibold text-slate-900 dark:text-white">Pergerakan Harga & Prediksi</h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+                30 hari historis · 5 hari prediksi ke depan ·
+                <span class="text-brand-600 dark:text-brand-300">Model dilatih pada 6 tahun data</span>
+            </p>
+        </div>
+        <div class="flex items-center gap-4 text-xs text-slate-500">
+            <span class="flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-brand-900"></span> Historis
+            </span>
+            <span class="flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span> Prediksi
+            </span>
+        </div>
+    </div>
+    <div class="relative h-72 w-full">
+        <canvas id="priceChart"></canvas>
+    </div>
+</div>
+
+<!-- Prediction Table -->
+<div class="mt-6 rounded-xl border border-slate-200 bg-white shadow-sm dark:border-dark-border dark:bg-dark-card">
+    <div class="px-6 py-5 border-b border-slate-200 dark:border-dark-border">
+        <h3 class="text-base font-semibold text-slate-900 dark:text-white">Tabel Prediksi 5 Hari ke Depan</h3>
+        <p class="text-xs text-slate-400 mt-0.5">Direct Multi-Step SVR · </p>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead>
+                <tr class="border-b border-slate-200 bg-slate-50/50 text-xs font-medium uppercase tracking-wide text-slate-500 dark:border-dark-border dark:bg-white/5 dark:text-slate-400">
+                    <th class="px-6 py-3">Horizon</th>
+                    <th class="px-6 py-3">Tanggal</th>
+                    <th class="px-6 py-3 text-right">Prediksi Close (IDR)</th>
+                    <th class="px-6 py-3 text-right">Perubahan</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-dark-border">
+                {% for p in predictions %}
+                {% set prev = predictions[loop.index0 - 1].close_pred if loop.index0 > 0 else last_close|replace(',', '')|float %}
+                {% set change = p.close_pred - prev %}
+                <tr class="hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700 dark:bg-brand-900/20 dark:text-brand-300">
+                            {{ p.horizon }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-slate-600 dark:text-slate-300">{{ p.tanggal }}</td>
+                    <td class="px-6 py-4 text-right font-semibold text-slate-900 dark:text-white">
+                        Rp {{ "{:,.2f}".format(p.close_pred) }}
+                    </td>
+                    <td class="px-6 py-4 text-right text-xs font-medium
+                        {% if change >= 0 %}text-emerald-600 dark:text-emerald-400{% else %}text-red-500 dark:text-red-400{% endif %}">
+                        {% if change >= 0 %}▲{% else %}▼{% endif %}
+                        {{ "{:,.2f}".format(change|abs) }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="px-6 py-8 text-center text-sm text-slate-400">
+                        Model belum tersedia. Jalankan multistep.py terlebih dahulu.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+let chartInstance;
+
+async function loadChart() {
+    const res  = await fetch('/api/chart?days=30');
+    const data = await res.json();
+    const isDark = document.documentElement.classList.contains('dark');
+
+    const allLabels = [...data.hist_dates, ...data.pred_dates];
+    const histData  = [...data.hist_values, ...Array(data.pred_dates.length).fill(null)];
+    const predData  = [...Array(data.hist_dates.length - 1).fill(null),
+                       data.hist_values.at(-1),
+                       ...data.pred_values];
+
+    const ctx = document.getElementById('priceChart').getContext('2d');
+
+    let gradHist = ctx.createLinearGradient(0, 0, 0, 300);
+    gradHist.addColorStop(0, 'rgba(1,6,148,0.15)');
+    gradHist.addColorStop(1, 'rgba(1,6,148,0)');
+
+    if (chartInstance) chartInstance.destroy();
+
+    chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: allLabels,
+            datasets: [
+                {
+                    label: 'Historis',
+                    data: histData,
+                    borderColor: '#010694',
+                    backgroundColor: gradHist,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 2,
+                    pointHoverRadius: 5,
+                    borderWidth: 2,
+                    spanGaps: false,
+                },
+                {
+                    label: 'Prediksi',
+                    data: predData,
+                    borderColor: '#ef4444',
+                    backgroundColor: 'transparent',
+                    borderDash: [5, 4],
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    borderWidth: 2,
+                    spanGaps: false,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => `${ctx.dataset.label}: Rp ${ctx.parsed.y?.toLocaleString('id-ID', {minimumFractionDigits: 2}) ?? '-'}`
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: isDark ? '#94a3b8' : '#64748b',
+                        font: { size: 10 },
+                        maxTicksLimit: 10,
+                    },
+                    grid: { display: false },
+                    border: { display: false }
+                },
+                y: {
+                    ticks: {
+                        color: isDark ? '#94a3b8' : '#64748b',
+                        font: { size: 10 },
+                        callback: v => 'Rp ' + v.toLocaleString('id-ID')
+                    },
+                    grid: { color: isDark ? '#1E2536' : '#f1f5f9', borderDash: [4, 4] },
+                    border: { display: false }
+                }
+            }
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', loadChart);
+
+function onThemeChange(isDark) {
+    loadChart();
+}
+</script>
+{% endblock %}
